@@ -4930,9 +4930,8 @@ async function loadLightData(){
 // baixando SÓ os últimos 64 KB do .xlsm no Dropbox (o índice do arquivo, que muda
 // sempre que a planilha é salva) e comparando com dados/indice.txt publicado junto da cópia.
 //  - Igual: pronto, nada mais a fazer.
-//  - Diferente no PC: monta sozinho a partir da planilha do Dropbox.
-//  - Diferente no celular: avisa (a planilha de ~57 MB estoura a memória do celular);
-//    a rotina do GitHub confere a cada 10 min e publica a cópia nova em seguida.
+//  - Diferente: só avisa, sem recarregar. A rotina do GitHub confere a cada 10 min
+//    e publica a cópia nova. No PC, o botão Atualizar lê a planilha inteira na hora.
 //  - Se a conferência falhar: usa o critério antigo (a cópia tem as vendas de ontem?).
 function usarArquivoLeve(){
   const touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
@@ -4997,12 +4996,10 @@ function verificarFrescor(celular, rotulo, conferencia){
       if(el) el.textContent = rotulo + " · vendas até " + ddmm + " · ✔ igual à planilha (" + horaAgora() + ")";
       return;
     }
-    if(celular){
-      if(el) el.textContent = "⚠ Planilha atualizada · cópia nova em alguns minutos · mostrando vendas até " + ddmm;
-    }else{
-      if(el) el.textContent = rotulo + " · planilha atualizada · montando dados novos...";
-      loadHostedExcel(true);
-    }
+    // Não recarrega sozinho: o painel fica na tela e só avisa.
+    if(el) el.textContent = "⚠ Planilha atualizada · mostrando vendas até " + ddmm + (celular
+      ? " · cópia nova em alguns minutos"
+      : " · clique em ↻ Atualizar para carregar agora");
   };
 }
 function atualizarAgora(){ loadHostedExcel(!usarArquivoLeve()); }
